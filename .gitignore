@@ -1,2 +1,6 @@
 /docs/
 /.idea/
+/vendor/
+/storage/framework/
+/storage/
+/.env

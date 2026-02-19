@@ -10,7 +10,7 @@
         "laravel/tinker": "^2.8",
         "laravel/horizon": "^5.11",
         "laravel/passport": "^11.0",
-        "spatie/laravel-multitenancy": "^2.0",
+        "spatie/laravel-multitenancy": "^3.0",
         "league/flysystem-aws-s3-v3": "^3.0",
         "doctrine/dbal": "^3.0",
         "guzzlehttp/guzzle": "^7.2"
@@ -51,7 +51,10 @@
     },
     "extra": {
         "laravel": {
-            "dont-discover": []
+            "dont-discover": [
+                "laravel/horizon",
+                "laravel/passport"
+            ]
         }
     },
     "config": {
