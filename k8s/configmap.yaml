@@ -1,0 +1,31 @@
+# Namespace for News Agency System
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: news-agency-system
+---
+# ConfigMap for application environment variables
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: news-agency-config
+  namespace: news-agency-system
+data:
+  APP_NAME: "News Agency System"
+  APP_ENV: "production"
+  APP_DEBUG: "false"
+  LOG_LEVEL: "info"
+  DB_CONNECTION: "mysql"
+  DB_HOST: "mysql-service.news-agency-system.svc.cluster.local"
+  DB_PORT: "3306"
+  BROADCAST_DRIVER: "log"
+  CACHE_DRIVER: "redis"
+  QUEUE_CONNECTION: "redis"
+  SESSION_DRIVER: "redis"
+  REDIS_HOST: "redis-service.news-agency-system.svc.cluster.local"
+  REDIS_PASSWORD: ""
+  REDIS_PORT: "6379"
+  MAIL_MAILER: "smtp"
+  MAIL_HOST: "mailhog-service.news-agency-system.svc.cluster.local"
+  MAIL_PORT: "1025"
+  MAIL_ENCRYPTION: "tls"

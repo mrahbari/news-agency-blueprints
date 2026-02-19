@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "news-agency.fullname" . }}-worker
+  labels:
+    app: {{ include "news-agency.fullname" . }}-worker
+spec:
+  replicas: {{ .Values.worker.replicas }}
+  selector:
+    matchLabels:
+      app: {{ include "news-agency.fullname" . }}-worker
+  template:
+    metadata:
+      labels:
+        app: {{ include "news-agency.fullname" . }}-worker
+    spec:
+      containers:
+      - name: worker
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+        command: ['sh', '-c', 'php artisan queue:work --verbose --tries=3']
+        envFrom:
+        - configMapRef:
+            name: {{ include "news-agency.fullname" . }}-config
+        env:
+        - name: APP_KEY
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "news-agency.fullname" . }}-secrets
+              key: app_key
+        resources:
+          {{- toYaml .Values.worker.resources | nindent 10 }}
+---
+{{- if .Values.scheduler.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "news-agency.fullname" . }}-scheduler
+spec:
+  schedule: "* * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: scheduler
+            image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+            command: ['sh', '-c', 'php artisan schedule:run']
+            envFrom:
+            - configMapRef:
+                name: {{ include "news-agency.fullname" . }}-config
+            env:
+            - name: APP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "news-agency.fullname" . }}-secrets
+                  key: app_key
+          restartPolicy: OnFailure
+{{- end }}

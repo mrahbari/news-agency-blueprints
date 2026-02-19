@@ -1,0 +1,63 @@
+# News Agency System Queue Worker Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: news-agency-worker
+  namespace: news-agency-system
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: news-agency-worker
+  template:
+    metadata:
+      labels:
+        app: news-agency-worker
+    spec:
+      containers:
+      - name: worker
+        image: news-agency-system:latest
+        command: ['sh', '-c', 'php artisan queue:work --verbose --tries=3']
+        envFrom:
+        - configMapRef:
+            name: news-agency-config
+        env:
+        - name: APP_KEY
+          valueFrom:
+            secretKeyRef:
+              name: news-agency-secrets
+              key: APP_KEY
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+---
+# News Agency System Scheduler Deployment
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: news-agency-scheduler
+  namespace: news-agency-system
+spec:
+  schedule: "* * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: scheduler
+            image: news-agency-system:latest
+            command: ['sh', '-c', 'php artisan schedule:run']
+            envFrom:
+            - configMapRef:
+                name: news-agency-config
+            env:
+            - name: APP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: news-agency-secrets
+                  key: APP_KEY
+          restartPolicy: OnFailure

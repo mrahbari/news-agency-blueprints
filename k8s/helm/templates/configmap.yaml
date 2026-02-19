@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "news-agency.fullname" . }}-config
+  labels:
+    {{- include "news-agency.labels" . | nindent 4 }}
+data:
+  APP_NAME: {{ .Values.app.env.APP_NAME | quote }}
+  APP_ENV: {{ .Values.app.env.APP_ENV | quote }}
+  APP_DEBUG: {{ .Values.app.env.APP_DEBUG | quote }}
+  LOG_LEVEL: {{ .Values.app.env.LOG_LEVEL | quote }}
+  DB_CONNECTION: {{ .Values.app.env.DB_CONNECTION | quote }}
+  DB_HOST: {{ .Values.app.env.DB_HOST | quote }}
+  DB_PORT: {{ .Values.app.env.DB_PORT | quote }}
+  BROADCAST_DRIVER: {{ .Values.app.env.BROADCAST_DRIVER | quote }}
+  CACHE_DRIVER: {{ .Values.app.env.CACHE_DRIVER | quote }}
+  QUEUE_CONNECTION: {{ .Values.app.env.QUEUE_CONNECTION | quote }}
+  SESSION_DRIVER: {{ .Values.app.env.SESSION_DRIVER | quote }}
+  REDIS_HOST: {{ .Values.app.env.REDIS_HOST | quote }}
+  REDIS_PASSWORD: {{ .Values.app.env.REDIS_PASSWORD | quote }}
+  REDIS_PORT: {{ .Values.app.env.REDIS_PORT | quote }}
+  MAIL_MAILER: {{ .Values.app.env.MAIL_MAILER | quote }}
+  MAIL_HOST: {{ .Values.app.env.MAIL_HOST | quote }}
+  MAIL_PORT: {{ .Values.app.env.MAIL_PORT | quote }}
+  MAIL_ENCRYPTION: {{ .Values.app.env.MAIL_ENCRYPTION | quote }}

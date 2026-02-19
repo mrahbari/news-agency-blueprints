@@ -1,0 +1,106 @@
+# News Agency System Application Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: news-agency-app
+  namespace: news-agency-system
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: news-agency-app
+  template:
+    metadata:
+      labels:
+        app: news-agency-app
+    spec:
+      containers:
+      - name: app
+        image: news-agency-system:latest
+        ports:
+        - containerPort: 80
+        env:
+        - name: APP_KEY
+          valueFrom:
+            secretKeyRef:
+              name: news-agency-secrets
+              key: APP_KEY
+        envFrom:
+        - configMapRef:
+            name: news-agency-config
+        volumeMounts:
+        - name: app-storage
+          mountPath: /var/www/storage
+        - name: bootstrap-cache
+          mountPath: /var/www/bootstrap/cache
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: 80
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: 80
+          initialDelaySeconds: 60
+          periodSeconds: 30
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+      volumes:
+      - name: app-storage
+        emptyDir: {}
+      - name: bootstrap-cache
+        emptyDir: {}
+---
+# News Agency System Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: news-agency-service
+  namespace: news-agency-system
+spec:
+  selector:
+    app: news-agency-app
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+  type: ClusterIP
+---
+# News Agency System Ingress
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: news-agency-ingress
+  namespace: news-agency-system
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
+    nginx.ingress.kubernetes.io/proxy-buffers-number: "4"
+spec:
+  rules:
+  - host: news-agency.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: news-agency-service
+            port:
+              number: 80

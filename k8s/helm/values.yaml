@@ -1,0 +1,153 @@
+# Default values for news-agency-system
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+replicaCount: 3
+
+image:
+  repository: news-agency-system
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: ""
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: "news-agency"
+
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: true
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext: {}
+  # fsGroup: 2000
+
+securityContext: {}
+  # capabilities:
+  #   drop:
+  #   - ALL
+  # readOnlyRootFilesystem: true
+  # runAsNonRoot: true
+  # runAsUser: 1000
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+    # kubernetes.io/ingress.class: nginx
+    # kubernetes.io/tls-acme: "true"
+  hosts:
+    - host: chart-example.local
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  tls: []
+  #  - secretName: chart-example-tls
+  #    hosts:
+  #      - chart-example.local
+
+resources: {}
+  # We usually recommend not to specify default resources and to leave this as a conscious
+  # choice for the user. This also increases chances charts run on environments with little
+  # resources, such as Minikube. If you do want to specify resources, uncomment the following
+  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+  # limits:
+  #   cpu: 100m
+  #   memory: 128Mi
+  # requests:
+  #   cpu: 100m
+  #   memory: 128Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 100
+  targetCPUUtilizationPercentage: 80
+  # targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# Application specific configurations
+app:
+  env:
+    APP_NAME: "News Agency System"
+    APP_ENV: "production"
+    APP_DEBUG: "false"
+    LOG_LEVEL: "info"
+    DB_CONNECTION: "mysql"
+    DB_HOST: "mysql-service.{{ .Release.Namespace }}.svc.cluster.local"
+    DB_PORT: "3306"
+    BROADCAST_DRIVER: "log"
+    CACHE_DRIVER: "redis"
+    QUEUE_CONNECTION: "redis"
+    SESSION_DRIVER: "redis"
+    REDIS_HOST: "redis-service.{{ .Release.Namespace }}.svc.cluster.local"
+    REDIS_PASSWORD: ""
+    REDIS_PORT: "6379"
+    MAIL_MAILER: "smtp"
+    MAIL_HOST: "mailhog-service.{{ .Release.Namespace }}.svc.cluster.local"
+    MAIL_PORT: "1025"
+    MAIL_ENCRYPTION: "tls"
+  
+  secrets:
+    db_username: "news-agency-user"
+    db_password: "news-agency-password"
+    db_database: "news-agency-db"
+    db_root_password: "root-password"
+    redis_password: "redis-password"
+    app_key: "#!TEST APP\nKEY NOT FOR PRODUCTION !#"
+  
+  replicas: 3
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+
+# Database configurations
+database:
+  enabled: true
+  image: mysql:8.0
+  rootPassword: "root-password"
+  user: "news-agency-user"
+  password: "news-agency-password"
+  database: "news-agency-db"
+  storage: 20Gi
+  
+# Redis configurations
+redis:
+  enabled: true
+  image: redis:alpine
+  password: "redis-password"
+  storage: 10Gi
+
+# Queue worker configurations
+worker:
+  replicas: 2
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "200m"
+
+# Scheduler configurations
+scheduler:
+  enabled: true

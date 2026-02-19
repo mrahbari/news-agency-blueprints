@@ -1,0 +1,42 @@
+# MailHog Deployment for News Agency System
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mailhog-deployment
+  namespace: news-agency-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mailhog
+  template:
+    metadata:
+      labels:
+        app: mailhog
+    spec:
+      containers:
+      - name: mailhog
+        image: mailhog/mailhog
+        ports:
+        - containerPort: 1025
+        - containerPort: 8025
+---
+# MailHog Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: mailhog-service
+  namespace: news-agency-system
+spec:
+  selector:
+    app: mailhog
+  ports:
+    - name: smtp
+      protocol: TCP
+      port: 1025
+      targetPort: 1025
+    - name: web
+      protocol: TCP
+      port: 8025
+      targetPort: 8025
+  type: ClusterIP
